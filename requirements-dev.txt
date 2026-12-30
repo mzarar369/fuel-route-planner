@@ -1,0 +1,4 @@
+-r requirements.txt
+ruff==0.17.8
+pyshp==3.2.0
+coverage==7.18.1

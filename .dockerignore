@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+db.sqlite3*
+.env
+__pycache__
+*.zip
+.coverage
+htmlcov

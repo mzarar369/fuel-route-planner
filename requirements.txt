@@ -1,0 +1,10 @@
+Django==6.1.4
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+numpy==2.6.0
+requests==2.34.2
+dj-database-url==3.2.0
+psycopg[binary]==3.3.11
+redis==7.4.1
+gunicorn==27.0.1
+python-dotenv==1.2.5

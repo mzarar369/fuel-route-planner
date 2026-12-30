@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "Fuel Route API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Long trip: New York to Los Angeles",
+      "request": {
+        "method": "GET",
+        "description": "Several fuel stops. Send it twice to see the cached response time.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Map of the same trip",
+      "request": {
+        "method": "GET",
+        "description": "Open in a browser. Uses the cached route.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/map/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            "map",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Short trip: Dallas to Houston",
+      "request": {
+        "method": "GET",
+        "description": "One stop.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Dallas, TX&finish=Houston, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Houston, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Start with a full tank",
+      "request": {
+        "method": "GET",
+        "description": "Only fuel bought on the way is counted.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Chicago, IL&finish=Miami, FL&starting_fuel_gallons=50",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Miami, FL"
+            },
+            {
+              "key": "starting_fuel_gallons",
+              "value": "50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ZIP code and coordinates",
+      "request": {
+        "method": "GET",
+        "description": "",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=80202&finish=33.749,-84.388",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "80202"
+            },
+            {
+              "key": "finish",
+              "value": "33.749,-84.388"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Street address",
+      "request": {
+        "method": "GET",
+        "description": "Uses the free US Census geocoder.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=1600 Pennsylvania Ave NW, Washington, DC&finish=St. Louis, MO",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "1600 Pennsylvania Ave NW, Washington, DC"
+            },
+            {
+              "key": "finish",
+              "value": "St. Louis, MO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error: outside the USA",
+      "request": {
+        "method": "GET",
+        "description": "400 with an explanation.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Toronto, ON&finish=Denver, CO",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Toronto, ON"
+            },
+            {
+              "key": "finish",
+              "value": "Denver, CO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error: no road",
+      "request": {
+        "method": "GET",
+        "description": "422 with an explanation.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Honolulu, HI&finish=Denver, CO",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Honolulu, HI"
+            },
+            {
+              "key": "finish",
+              "value": "Denver, CO"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

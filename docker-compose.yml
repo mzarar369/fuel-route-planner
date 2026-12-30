@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py load_fuel_data --if-empty &&
+             gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 2 --threads 12"
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Plain HTTP by default. Behind a TLS proxy, set both in .env (see the README).
+      DJANGO_HTTPS: ${DJANGO_HTTPS:-false}
+      DJANGO_TRUSTED_PROXIES: ${DJANGO_TRUSTED_PROXIES:-0}
+      DATABASE_URL: postgres://fuel:fuel@db:5432/fuel
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: fuel, POSTGRES_PASSWORD: fuel, POSTGRES_DB: fuel }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fuel"]
+      interval: 2s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    # A cache only: drop the least used entries when full, and keep nothing on disk.
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""

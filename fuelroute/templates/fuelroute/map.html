@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ plan.start.name }} to {{ plan.finish.name }}</title>
+<link rel="stylesheet" nonce="{{ csp_nonce }}" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<style nonce="{{ csp_nonce }}">
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1c2430; display: grid; grid-template-columns: 340px 1fr; height: 100vh; }
+  aside { overflow-y: auto; padding: 20px; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  .total { font-size: 32px; font-weight: 650; }
+  .muted { color: #5a6675; font-size: 13px; }
+  .note { background: #fff4e5; padding: 10px; font-size: 13px; margin: 14px 0 0; }
+  ol { list-style: none; margin: 20px 0 0; padding: 0; }
+  li { border-top: 1px solid #dde2e8; }
+  li button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; padding: 12px 0; display: grid; grid-template-columns: 34px 1fr auto; }
+  li button:focus-visible { outline: 2px solid #1b5fc1; }
+  .pin { background: #c2410c; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font: 600 12px system-ui, sans-serif; box-shadow: 0 1px 4px #0006; }
+  @media (max-width: 720px) { body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; } #map { order: -1; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>{{ plan.start.name }} to {{ plan.finish.name }}</h1>
+  <div class="total">${{ plan.fuel.total_cost_usd|floatformat:2 }}</div>
+  <div class="muted">{{ plan.route.distance_miles }} miles, {{ plan.fuel.gallons_purchased }} gallons bought, {{ plan.fuel.stop_count }} fuel stop{{ plan.fuel.stop_count|pluralize }}</div>
+  {% if plan.fuel.before_first_stop.gallons %}<div class="muted">Includes ${{ plan.fuel.before_first_stop.cost_usd|floatformat:2 }} for the {{ plan.fuel.before_first_stop.gallons }} gallons used to reach the first stop</div>{% endif %}
+  {% for warning in plan.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  <ol>
+    {% for stop in plan.fuel_stops %}
+    <li><button type="button" data-stop="{{ forloop.counter0 }}">
+      <span class="pin">{{ stop.order }}</span>
+      <span>{{ stop.name }}<br><span class="muted">{{ stop.city }}, {{ stop.state }}, mile {{ stop.miles_from_start|floatformat:0 }}<br>{{ stop.gallons }} gal at ${{ stop.price_per_gallon|floatformat:3 }}</span></span>
+      <span>${{ stop.cost_usd|floatformat:2 }}</span>
+    </button></li>
+    {% endfor %}
+  </ol>
+</aside>
+<div id="map"></div>
+{{ plan|json_script:"plan" }}
+<script nonce="{{ csp_nonce }}" src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script nonce="{{ csp_nonce }}">
+  const plan = JSON.parse(document.getElementById("plan").textContent);
+  const map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+  const line = L.geoJSON(plan.route_geojson, { style: { color: "#1b5fc1", weight: 5, opacity: 0.85 } }).addTo(map);
+  map.fitBounds(line.getBounds(), { padding: [30, 30] });
+
+  // Popups are built from text nodes: station names come from a data file.
+  const popup = (...lines) => {
+    const box = document.createElement("div");
+    lines.forEach((text) => { box.append(text, document.createElement("br")); });
+    return box;
+  };
+  for (const [end, color] of [[plan.start, "#15803d"], [plan.finish, "#1c2430"]]) {
+    L.circleMarker([end.latitude, end.longitude], { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
+      .bindPopup(popup(end.name)).addTo(map);
+  }
+  const markers = plan.fuel_stops.map((stop) =>
+    L.marker([stop.latitude, stop.longitude], {
+      title: stop.name,
+      icon: L.divIcon({ className: "", html: `<span class="pin">${Number(stop.order)}</span>`, iconSize: [26, 26] }),
+    }).bindPopup(popup(stop.name, stop.address, `${stop.city}, ${stop.state}`,
+      `${stop.gallons} gal at $${stop.price_per_gallon.toFixed(3)} = $${stop.cost_usd.toFixed(2)}`)).addTo(map));
+  document.querySelectorAll("[data-stop]").forEach((button) =>
+    button.addEventListener("click", () => {
+      const marker = markers[button.dataset.stop];
+      map.setView(marker.getLatLng(), 12);
+      marker.openPopup();
+    }));
+</script>
+</body>
+</html>
